@@ -1,0 +1,23 @@
+{
+  "name": "macos-web",
+  "version": "1.0.0",
+  "description": "A macOS desktop environment in a single HTML file",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python -m http.server 8080",
+    "test": "node tests/func.mjs",
+    "test:dead": "node tests/dead.mjs",
+    "test:fps": "node tests/fps.mjs",
+    "test:wallpaper": "node tests/wall.mjs",
+    "test:audio": "node tests/audio.mjs",
+    "test:cursors": "node tests/curlive.mjs",
+    "test:served": "node tests/served.mjs",
+    "shots": "node scripts/shot.mjs",
+    "docs": "node scripts/docshots.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.62.0"
+  }
+}
