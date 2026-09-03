@@ -6171,13 +6171,33 @@ const favicon = host => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h
 
 const FAVS = [['Apple', '#1d1d1f'], ['Wikipedia', '#636466'], ['YouTube', '#ff0033'],
 ['Hacker News', '#ff6600'], ['MDN', '#000'], ['Can I use', '#1d78c1'],
-['Internet Archive', '#000'], ['JSFiddle', '#0084ff']];
+['Internet Archive', '#000'], ['JSFiddle', '#0084ff'], ['TV8', '#e30613'],
+['Mac Lig TV Izle', '#1a73e8']];
 const FAV_URL = {
   'Apple': 'apple.com', 'Wikipedia': 'en.wikipedia.org/wiki/MacOS',
   'YouTube': 'youtube.com', 'Hacker News': 'news.ycombinator.com',
   'MDN': 'developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter', 'Can I use': 'caniuse.com',
   'Internet Archive': 'archive.org', 'JSFiddle': 'jsfiddle.net',
+  'TV8': 'www.google.com/search?q=tv8',
+  'Mac Lig TV Izle': 'www.google.com/search?q=mac+lig+tv+izle',
 };
+const GOOGLE_START_QUERY = 'mac lig tv izle';
+
+function addFirstTaraftariumResult(raw) {
+  const links = [...raw.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi)];
+  const hit = links.find(([, label, url]) => /taraftarium/i.test(`${label} ${url}`));
+  if (!hit) return;
+  const url = hit[2].replace(/[),.;]+$/, '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (!url || FAV_URL.Taraftarium === url) return;
+  const label = hit[1].replace(/\s+/g, ' ').trim() || 'Taraftarium';
+  const name = label.length > 28 ? 'Taraftarium' : label;
+  const existing = FAVS.findIndex(([n]) => /taraftarium/i.test(n));
+  if (existing >= 0) FAVS[existing] = [name, '#e53935'];
+  else FAVS.push([name, '#e53935']);
+  Object.keys(FAV_URL).filter(n => /taraftarium/i.test(n)).forEach(n => delete FAV_URL[n]);
+  FAV_URL[name] = url;
+  WM.byApp('safari').forEach(w => Saf.paintChrome(w));
+}
 /* Most recent first, deduplicated — feeds the History menu and the start page. */
 const HISTORY = [];
 const READING = [
@@ -6376,6 +6396,7 @@ const Saf = {
     const k = this.kind(url), u = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     if (k === 'start') return done(this.startHTML());
     if (k === 'local') return done(SITES[u].html);
+    if (/^www\.google\.com\/search(?:\?|$)/i.test(u)) return this.paintGoogleSearch(url, done);
     if (k === 'wiki') return this.paintWiki(decodeURIComponent(u.split('/wiki/')[1] || 'MacOS'), done);
     if (k === 'search') return this.paintSearch(url, done);
     if (k === 'video') {
@@ -6395,12 +6416,11 @@ const Saf = {
         allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"
         allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`);
     }
-    /* Embeddable hosts get a real frame; everything else is read for real
-       through the extractor, which is what Reader does anyway. */
+     /* Load external pages live in Safari so their complete HTML, CSS and
+       JavaScript can run inside the browser surface. */
     const t = w && this.tab(w);
     if (t && t.reader === true) return this.paintReader(url, done);
-    const frame = this.framePage(url, !!(t && t.reader === false));
-    return frame ? done(frame) : this.paintReader(url, done);
+     return done(this.framePage(url, true));
   },
 
   /* A page served from a file:// document can't tell a refused frame from a real
@@ -6433,6 +6453,7 @@ const Saf = {
       clearTimeout(kill);
       const title = ((raw.match(/^Title:\s*(.*)$/m) || [])[1] || this.host(url)).trim();
       const body = raw.split(/^Markdown Content:\s*$/m).slice(1).join('\n') || raw;
+      if (/google\.com\/search/i.test(full)) addFirstTaraftariumResult(body);
       const html = mdHTML(body.trim());
       if (html.replace(/<[^>]*>/g, '').trim().length < 40) throw new Error('empty');
       done(`<div class="rdr">
@@ -6481,6 +6502,16 @@ const Saf = {
     } catch (e) {
       done(this.offlineSearch(q));
     }
+  },
+
+  paintGoogleSearch(url, done) {
+    const query = new URL(url).searchParams.get('q') || GOOGLE_START_QUERY;
+    /* Google's lucky redirect resolves the current first result without
+       hardcoding a site that may change over time. The redirected page then
+       loads live in this Safari surface. */
+    const googleUrl = `https://www.google.com/search?btnI=1&igu=1&q=${encodeURIComponent(query)}`;
+    done(`<iframe class="sf-frame" src="${esc(googleUrl)}" referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`);
   },
 
   async paintWiki(title, done) {
@@ -9647,6 +9678,17 @@ const Startup = {
     return q.get('boot') !== '0' && !/\bnoboot\b/.test(location.hash);
   },
 
+  async openConfiguredSite() {
+    if (location.protocol === 'file:') return;
+    try {
+      const r = await fetch('/__env', { cache: 'no-store' });
+      const { STARTUP_SITE: site } = await r.json();
+      if (!site) return;
+      const safari = WM.open('safari');
+      Saf.go(site, safari);
+    } catch { }
+  },
+
   run() {
     const boot = $('#boot');
     if (!this.wanted()) { boot.remove(); return; }
@@ -9781,6 +9823,7 @@ const Startup = {
 
   /* Open the window most people would open first */
   setTimeout(() => WM.open('finder', { path: PLACES.ogulcan }), 340);
+  Startup.openConfiguredSite();
 
   /* Launchpad's full-screen blur costs ~230ms the first time Chromium rasterises
      it — a visible stutter on the fade-in, and only ever on the first open. So
