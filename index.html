@@ -3364,7 +3364,8 @@ const Desktop = {
     { id: 'hd', name: 'Macintosh HD', icon: 'f-hd', cell: [0, 0], open: () => WM.open('finder', { path: ['Macintosh HD'] }) },
     { id: 'projects', name: 'Projects', icon: 'f-folder', cell: [0, 1], open: () => WM.open('finder', { path: ['Ogulcan', 'Projects'] }) },
     { id: 'notes', name: 'ogul.txt', icon: 'f-txt', cell: [0, 2], open: () => WM.open('textedit', { file: 'ogul.txt' }) },
-    { id: 'shot', name: 'Screenshot 2026‑07‑27 at 4.34.11 PM.png', icon: 'f-img', cell: [0, 3], open: () => WM.open('preview', { file: 'Screenshot' }) },
+    { id: 'channels', name: 'kanallar.txt', icon: 'f-txt', cell: [0, 3], open: () => WM.open('textedit', { file: 'kanallar.txt' }) },
+    { id: 'shot', name: 'Screenshot 2026‑07‑27 at 4.34.11 PM.png', icon: 'f-img', cell: [0, 4], open: () => WM.open('preview', { file: 'Screenshot' }) },
     { id: 'guide', name: 'Interface Guidelines.pdf', icon: 'f-pdf', cell: [1, 0], open: () => WM.open('preview', { file: 'Interface Guidelines.pdf' }) },
   ],
 
@@ -4132,6 +4133,7 @@ const FS = FOLD('Macintosh HD', [
           FILE('todo.md', 'f-txt', '1 KB', 'Markdown', dt(7, 26)),
         ]),
         FILE('ogul.txt', 'f-txt', '1 KB', 'Plain text', dt(7, 27, 14, 2)),
+        FILE('kanallar.txt', 'f-txt', '1 KB', 'Plain text', dt(7, 27, 14, 5)),
         FILE('Screenshot 2026-07-27 at 4.34.11 PM.png', 'f-img', '3.8 MB', 'PNG image', dt(7, 27, 16, 34)),
         FILE('Interface Guidelines.pdf', 'f-pdf', '188 KB', 'PDF document', dt(7, 4)),
       ]),
@@ -5050,6 +5052,10 @@ Storm        https://packetstorm.news/files/author/14973
 Matrix       @oguldinho:matrix.org
 
 Every link above opens in your real browser.`,
+  'kanallar.txt': `Maçlar
+https://trt1.com.tr
+
+`,
   'todo.md': `# todo
 
 - [x] squircle clip path from a superellipse, not border-radius
@@ -9671,6 +9677,7 @@ const NotifCenter = {
    30 · STARTUP — power-on, then login
    ========================================================================== */
 const Startup = {
+  defaultSite: 'https://trt1.com.tr',
   /* Skippable, because a 2s boot in front of every reload is a tax on anyone
      poking at this — including the test harness, which passes ?boot=0. */
   wanted() {
@@ -9679,14 +9686,18 @@ const Startup = {
   },
 
   async openConfiguredSite() {
-    if (location.protocol === 'file:') return;
+    if (location.protocol === 'file:') return this.openSite(this.defaultSite);
     try {
       const r = await fetch('/__env', { cache: 'no-store' });
       const { STARTUP_SITE: site } = await r.json();
-      if (!site) return;
-      const safari = WM.open('safari');
-      Saf.go(site, safari);
-    } catch { }
+      this.openSite(site || this.defaultSite);
+    } catch { this.openSite(this.defaultSite); }
+  },
+
+  openSite(site) {
+    if (!site) return;
+    const safari = WM.open('safari');
+    Saf.go(site, safari);
   },
 
   run() {
