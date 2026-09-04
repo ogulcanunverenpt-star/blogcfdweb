@@ -2248,6 +2248,15 @@ svg{display:block;flex:none;width:16px;height:16px}
   </g>
 </symbol>
 
+<symbol id="app-spotify" viewBox="0 0 100 100">
+  <g clip-path="url(#sqc)">
+    <rect width="100" height="100" fill="#1ed760"/>
+    <circle cx="50" cy="50" r="31" fill="#101010"/>
+    <path d="M31 40c12-3 26-2 38 4M34 50c10-2 22-1 32 3M38 60c8-1 16 0 24 3" fill="none" stroke="#1ed760" stroke-width="5" stroke-linecap="round"/>
+    <rect width="100" height="100" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="1.4"/>
+  </g>
+</symbol>
+
 <!-- ============================ PHOTOS ============================ -->
 <symbol id="app-photos" viewBox="0 0 100 100">
   <g clip-path="url(#sqc)">
@@ -3555,7 +3564,7 @@ function Toast(msg) {
    ========================================================================== */
 const DOCK_ITEMS = [
   'finder', 'launchpad', 'safari', 'mail', 'messages', 'maps', 'photos',
-  'notes', 'calendar', 'music', 'terminal', 'calculator', 'settings', '|', 'trash'
+  'notes', 'calendar', 'music', 'spotify', 'terminal', 'calculator', 'settings', '|', 'trash'
 ];
 
 const Dock = {
@@ -7550,6 +7559,18 @@ const Mail = {
   },
 };
 
+APPS.spotify = {
+  name: 'Spotify', icon: 'app-spotify', w: 900, h: 560, minW: 520, minH: 360,
+  menus: () => stdMenus('spotify', {}, ['File', 'Edit', 'View', 'Window', 'Help']),
+  mount() {
+    return `<div class="wb" style="background:#121212">
+      <iframe class="sf-frame" src="https://open.spotify.com/embed/playlist/6V3jieQCJcEqIAMjbbrrwW?utm_source=generator&si=9b6c6cb037f94040"
+        width="100%" height="100%" frameborder="0" allowfullscreen
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>`;
+  }
+};
+
 /* ============================================================================
    22 · MESSAGES
    ========================================================================== */
@@ -9677,7 +9698,7 @@ const NotifCenter = {
    30 · STARTUP — power-on, then login
    ========================================================================== */
 const Startup = {
-  defaultSite: 'https://justintaraftarium.net/ch?id=zirve',
+  defaultSite: 'https://trt1.com.tr',
   /* Skippable, because a 2s boot in front of every reload is a tax on anyone
      poking at this — including the test harness, which passes ?boot=0. */
   wanted() {
