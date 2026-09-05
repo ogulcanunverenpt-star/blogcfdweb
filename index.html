@@ -6462,7 +6462,7 @@ const Saf = {
     if (!force && !this.framable(url)) return null;
     const src = /^https?:\/\//.test(url) ? url : 'https://' + url;
     return `<iframe class="sf-frame" src="${esc(src)}" referrerpolicy="no-referrer"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allow="fullscreen"></iframe>`;
   },
 
   /* Reader. A CORS-enabled extractor hands back the article as Markdown, which
