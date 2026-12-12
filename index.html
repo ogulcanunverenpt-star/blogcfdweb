@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RedShoe">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/redshoe-icon.svg" type="image/svg+xml">
 <title>Ogul MacOS Blog</title>
 <meta name="description" content="Canlı takıl">
 <meta property="og:title" content="Ogul MacOS Blog">
@@ -1530,6 +1536,24 @@ svg{display:block;flex:none;width:16px;height:16px}
   background:var(--chrome);-webkit-backdrop-filter:blur(30px) var(--vib);backdrop-filter:blur(30px) var(--vib);
 }
 .msg-hd .who{display:flex;align-items:center;gap:7px;color:var(--txt)}
+.msg-back{display:none}
+
+/* ---- Mobile (iPhone/Android, portrait & narrow) ---- */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  /* App windows fill the screen like iOS apps; the WM's inline geometry is overridden */
+  .win{left:0!important;top:0!important;width:100vw!important;height:100dvh!important;border-radius:0!important;max-width:none!important}
+  .win .rz{display:none}
+  .win .wb{border-radius:0}
+  #menubar{height:calc(env(safe-area-inset-top) + 0px);min-height:0;padding:0;display:none}
+  #dwidgets{display:none}
+  #dockwrap{bottom:calc(8px + env(safe-area-inset-bottom))}
+  .msg-list{width:100%;border-right:0}
+  .msg-th{display:none}
+  .msg.has-sel .msg-list{display:none}
+  .msg.has-sel .msg-th{display:flex}
+  .msg-back{display:inline-flex}
+  .msg-hd{height:48px;padding:0 8px;padding-top:env(safe-area-inset-top)}
+}
 .msg-hd .who svg{width:11px;height:11px;color:var(--txt-3)}
 .msg-hd .av.sm{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600}
 .msg-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:3px;background:var(--win)}
@@ -2312,6 +2336,15 @@ svg{display:block;flex:none;width:16px;height:16px}
 </symbol>
 
 <!-- ============================ FACETIME ========================== -->
+<symbol id="app-redshoe" viewBox="0 0 100 100">
+  <linearGradient id="rsB" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#c8102e"/></linearGradient>
+  <g clip-path="url(#sqc)">
+    <rect width="100" height="100" fill="url(#rsB)"/>
+    <circle cx="50" cy="50" r="24" fill="#fff"/>
+    <path fill="#c8102e" d="M50 35l7 5-3 8h-8l-3-8zM36 46l6 1 2 8-5 4-6-4zM64 46l-6 1-2 8 5 4 6-4zM43 66l7-3 7 3-1 5H44z"/>
+    <rect width="100" height="100" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="1.4"/>
+  </g>
+</symbol>
 <symbol id="app-facetime" viewBox="0 0 100 100">
   <linearGradient id="ftB" x1=".1" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6ff26b"/><stop offset=".5" stop-color="#33dd4a"/><stop offset="1" stop-color="#08bd2e"/></linearGradient>
   <g clip-path="url(#sqc)">
@@ -3377,6 +3410,21 @@ function ControlCentre() {
    ========================================================================== */
 const GRID = { w: 92, h: 98, padTop: 8, padRight: 12 };
 
+/* RedShoe game: the Vite build in /game/, shown full screen above the desktop. */
+const RedShoe = {
+  node: null,
+  open() {
+    if (this.node) return;
+    const node = el(`<div role="dialog" aria-label="RedShoe Football" style="position:fixed;inset:0;z-index:9000;background:#000">
+      <iframe src="/lobby.html" title="RedShoe Football" allow="fullscreen; autoplay; gamepad" style="width:100%;height:100%;border:0;display:block"></iframe>
+      <button type="button" aria-label="Kapat" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer">×</button></div>`);
+    node.querySelector('button').onclick = () => this.close();
+    document.body.append(node);
+    this.node = node;
+  },
+  close() { this.node?.remove(); this.node = null; },
+};
+
 const Desktop = {
   items: [
     { id: 'hd', name: 'Macintosh HD', icon: 'f-hd', cell: [0, 0], open: () => WM.open('finder', { path: ['Macintosh HD'] }) },
@@ -3385,6 +3433,7 @@ const Desktop = {
     { id: 'channels', name: 'kanallar.txt', icon: 'f-txt', cell: [0, 3], open: () => WM.open('textedit', { file: 'kanallar.txt' }) },
     { id: 'shot', name: 'Screenshot 2026‑07‑27 at 4.34.11 PM.png', icon: 'f-img', cell: [0, 4], open: () => WM.open('preview', { file: 'Screenshot' }) },
     { id: 'guide', name: 'Interface Guidelines.pdf', icon: 'f-pdf', cell: [1, 0], open: () => WM.open('preview', { file: 'Interface Guidelines.pdf' }) },
+    { id: 'redshoe', name: 'RedShoe', icon: 'app-redshoe', cell: [1, 1], open: () => RedShoe.open() },
   ],
 
   init() {
@@ -7585,75 +7634,19 @@ APPS.spotify = {
 /* ============================================================================
    22 · MESSAGES
    ========================================================================== */
-const CHATS = [
-  {
-    n: 'Kate', c: '#64d2ff', t: '4:28 PM', msgs: [
-      ['them', 'lake trip still on for saturday?'], ['them', 'weather says clear all weekend'],
-      ['me', 'yes. leaving at 6 so we get the light'], ['them', 'six in the morning is a threat'],
-      ['me', 'bring coffee then'], ['them', 'bringing coffee AND a blanket, i know how you drive'],
-    ]
-  },
-  {
-    n: 'John', c: '#30d158', t: '2:14 PM', msgs: [
-      ['them', 'did the review land'], ['me', 'merged an hour ago'],
-      ['them', 'legend. the animation on the sidebar is so smooth now'],
-      ['me', 'took four tries to get the easing right'], ['them', 'it shows, in a good way'],
-    ]
-  },
-  {
-    n: 'Design Crew', c: '#bf5af2', t: '11:40 AM', group: true, msgs: [
-      ['them', 'Daniel: shadows on the unfocused windows are too heavy'],
-      ['me', 'fixed — dropped the two outer layers'],
-      ['them', 'Daniel: much better, they sit back now'],
-      ['them', 'Freda: can we get the same treatment on the sheets?'],
-      ['me', 'already in, refresh'], ['them', 'Freda: 🤝'],
-    ]
-  },
-  {
-    n: 'David', c: '#ff9f0a', t: '10:02 AM', msgs: [
-      ['them', 'are you coming to the thing on friday'], ['me', 'what thing'],
-      ['them', 'the thing i told you about twice'], ['me', 'the rooftop one?'],
-      ['them', 'yes. 8pm. do not be fashionably late'], ['me', "i'll be unfashionably early"],
-    ]
-  },
-  {
-    n: 'Anna', c: '#0a84ff', t: '9:15 AM', msgs: [
-      ['them', 'random but your site loads absurdly fast'], ['me', 'no framework, no fonts to wait on'],
-      ['them', 'i keep forgetting that is allowed'],
-    ]
-  },
-  {
-    n: 'Chris', c: '#ff2d55', t: 'Yesterday', msgs: [
-      ['them', 'sending you the playlist for the drive'], ['them', '4 hours, no repeats'],
-      ['me', 'if there is a single sad song i am turning around'], ['them', 'no promises'],
-    ]
-  },
-  {
-    n: 'Hank', c: '#5e5ce6', t: 'Yesterday', msgs: [
-      ['them', 'coffee thursday?'], ['me', 'the place with the bad chairs?'],
-      ['them', 'the place with the good espresso and the bad chairs, yes'], ['me', 'deal'],
-    ]
-  },
-  {
-    n: 'Daniel', c: '#ffd60a', t: 'Sunday', msgs: [
-      ['them', 'sent you the moodboard'], ['me', 'the third row is the one'],
-      ['them', 'knew you would say that'],
-    ]
-  },
-  {
-    n: 'Freda', c: '#a2845e', t: 'Saturday', msgs: [
-      ['them', 'did you get the keys back from the landlord'], ['me', 'picking them up tomorrow'],
-      ['them', 'text me when you do'],
-    ]
-  },
-  { n: 'Mom', c: '#ff375f', t: 'Friday', msgs: [['them', 'did you eat'], ['me', 'yes'], ['them', 'coffee is not food'], ['me', 'it has water in it'], ['them', 'call me tonight']] },
-];
+/* Conversations, messages and encryption come from RS (redshoe-client.js) and the server. */
+const MSG_COLORS = ['#64d2ff', '#30d158', '#bf5af2', '#ff9f0a', '#0a84ff', '#ff2d55', '#5e5ce6', '#ffd60a', '#a2845e', '#ff375f'];
+const msgColor = s => MSG_COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % MSG_COLORS.length];
+const msgTime = iso => {
+  const d = new Date(iso);
+  return d.toDateString() === new Date().toDateString() ? time12(d).replace(NBSP, ' ') : `${MONS[d.getMonth()]} ${d.getDate()}`;
+};
 APPS.messages = {
   name: 'Messages', icon: 'app-messages', w: 900, h: 600, minW: 560, minH: 360,
   menus: () => stdMenus('messages'),
   mount(w) {
-    w.st = { sel: 0, chats: CHATS.map(c => ({ ...c, msgs: c.msgs.map(m => m.slice()) })) };
-    return `<div class="wb"><div class="msg">
+    w.st = { sel: null, q: '', unsubs: [] };
+    return `<div class="wb"><div class="msg" style="position:relative">
       <div class="msg-list scroll" data-drag style="padding-top:0">
         <div style="display:flex;align-items:center;height:38px;padding:0 4px 0 2px">
           <div data-tl></div><div style="flex:1"></div>
@@ -7664,6 +7657,7 @@ APPS.messages = {
       </div>
       <div class="msg-th">
         <div class="msg-hd" data-drag>
+          <button class="tbtn msg-back" data-nodrag data-mback title="Sohbetler">${ic('g-chev-l')}</button>
           <span class="who" data-cdetails><span class="av sm" data-cav></span><span data-cname></span>${ic('g-chev-r')}</span>
           <div style="flex:1"></div>
           <button class="tbtn" data-nodrag data-cft title="FaceTime">${ic('g-facetime')}</button>
@@ -7673,85 +7667,245 @@ APPS.messages = {
         <div class="msg-comp"><button class="tbtn" data-cattach title="Apps">${ic('g-plus')}</button>
           <div class="fld"><input placeholder="iMessage" data-cinput></div>
           <button class="tbtn" data-send>${ic('g-chev-u')}</button></div>
-      </div></div></div>`;
+      </div>
+      <div data-lock style="display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;background:var(--win);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)">
+        <div style="width:250px;text-align:center">
+          <div data-lock-title style="font-size:15px;font-weight:600"></div>
+          <div data-lock-hint style="font-size:11.5px;color:var(--txt-2);margin:6px 0 12px;line-height:1.4"></div>
+          <input type="password" inputmode="numeric" maxlength="6" placeholder="PIN" data-lock-pin style="width:100%;box-sizing:border-box;text-align:center;letter-spacing:6px;margin-bottom:6px">
+          <input type="password" inputmode="numeric" maxlength="6" placeholder="PIN (tekrar)" data-lock-pin2 style="width:100%;box-sizing:border-box;text-align:center;letter-spacing:6px;margin-bottom:6px">
+          <button class="btn" data-lock-go style="width:100%;height:28px"></button>
+          <div data-lock-err style="color:#ff453a;font-size:12px;min-height:16px;margin-top:6px"></div>
+          <button class="btn" data-lock-reset style="margin-top:4px;font-size:11.5px">PIN'i sıfırla</button>
+        </div>
+      </div>
+      </div></div>`;
   },
   ready(w) {
-    const render = () => {
-      const st = w.st;
+    const st = w.st;
+    const $ = s => w.node.querySelector(s);
+    const convOf = () => RS.conversations.find(c => c.id === st.sel) || null;
+    const lastOf = c => (RS.cache[c.id] || []).at(-1);
+    const stamp = c => lastOf(c)?.createdAt || c.createdAt;
+    const nameOf = (c, id) => c.members.find(m => m.id === id)?.name || 'Biri';
+    const note = html => `<div style="margin:auto;padding:24px;text-align:center;font-size:12.5px;color:var(--txt-2)">${html}</div>`;
+    const insert = s => { const inp = $('[data-cinput]'); inp.value += s; inp.focus(); };
+
+    const renderList = () => {
       const q = (st.q || '').toLowerCase();
-      const hit = c => !q || c.n.toLowerCase().includes(q) || c.msgs.some(m => m[1].toLowerCase().includes(q));
-      w.node.querySelector('[data-clist]').innerHTML = st.chats.map((c, i) => hit(c) ? `
-        <div class="msg-c${i === st.sel ? ' on' : ''}" data-ci="${i}">
-          <span class="av" style="background:${c.c}">${esc(c.n[0])}</span>
-          <span class="bd"><b>${esc(c.n)}</b><p>${esc(c.msgs[c.msgs.length - 1][1])}</p></span>
-          <span class="tm">${esc(c.t)}</span></div>` : '').join('') ||
-        `<div style="padding:22px 10px;text-align:center;font-size:12px;color:var(--txt-3)">No Results</div>`;
-      const c = st.chats[st.sel];
-      w.node.querySelector('[data-cname]').textContent = c.n;
-      const av = w.node.querySelector('[data-cav]');
-      av.textContent = c.n[0]; av.style.background = c.c;
-      const body = w.node.querySelector('[data-cbody]');
-      body.innerHTML = `<div class="msg-day">Today ${time12(new Date()).replace(NBSP, ' ')}</div>` +
-        c.msgs.map((m, i) => {
-          const last = i === c.msgs.length - 1 || c.msgs[i + 1][0] !== m[0];
-          return `<div class="bub${m[0] === 'me' ? ' me' : ''}${last ? ' tail' : ''}">${esc(m[1])}</div>`;
-        }).join('');
+      const items = [...RS.conversations]
+        .sort((a, b) => stamp(b).localeCompare(stamp(a)))
+        .filter(c => !q || RS.title(c).toLowerCase().includes(q));
+      $('[data-clist]').innerHTML = items.map(c => {
+        const m = lastOf(c);
+        const text = m ? RS.text(m) : 'Henüz mesaj yok';
+        const title = RS.title(c);
+        return `<div class="msg-c${c.id === st.sel ? ' on' : ''}" data-ci="${esc(c.id)}">
+          <span class="av" style="background:${msgColor(c.id)}">${esc(title[0] || '?')}</span>
+          <span class="bd"><b>${esc(title)}</b><p>${esc(text)}</p></span>
+          <span class="tm">${m ? esc(msgTime(m.createdAt)) : ''}</span></div>`;
+      }).join('') || `<div style="padding:22px 10px;text-align:center;font-size:12px;color:var(--txt-3)">${RS.user ? 'No Results' : 'Giriş yapın'}</div>`;
+    };
+
+    const renderThread = () => {
+      const c = convOf();
+      const unlocked = !!RS.priv;
+      const canSend = !!(c && unlocked && c.wrappedKey);
+      const av = $('[data-cav]');
+      av.textContent = c ? (RS.title(c)[0] || '?') : '';
+      av.style.background = c ? msgColor(c.id) : 'transparent';
+      $('[data-cname]').textContent = c ? RS.title(c) : (RS.user ? 'Sohbet seçin' : 'Giriş yapın');
+      $('[data-cinput]').disabled = !canSend;
+      $('[data-cinput]').placeholder = canSend || !c ? 'iMessage' : (unlocked ? 'Bu sohbet açılamıyor' : 'PIN ile kilidi açın');
+      const body = $('[data-cbody]');
+      if (RS.offline) { body.innerHTML = note('Mesajlaşma için RedShoe sunucusunu çalıştırın ve bu adresi açın.'); return; }
+      if (!RS.user) { body.innerHTML = note('Mesajlaşmak için giriş yapın.<br><br><button class="btn" data-signin>Giriş Yap</button>'); return; }
+      if (!c) { body.innerHTML = note('Bir sohbet seçin ya da ⌘N ile yeni mesaj başlatın.'); return; }
+      if (!c.wrappedKey) { body.innerHTML = note('Bu sohbetin anahtarı bu hesapta yok. Eski bir sohbet olabilir.'); return; }
+      const list = RS.cache[c.id] || [];
+      let prev = null;
+      body.innerHTML = `<div class="msg-day">🔒 Uçtan uca şifreli</div>` + list.map((m, i) => {
+        const text = RS.text(m);
+        const me = m.senderId === RS.user.id;
+        const tail = !list[i + 1] || list[i + 1].senderId !== m.senderId;
+        const from = !me && c.type === 'group' && prev !== m.senderId ? `<div class="msg-day" style="text-align:left;padding-left:12px">${esc(nameOf(c, m.senderId))}</div>` : '';
+        prev = m.senderId;
+        return `${from}<div class="bub${me ? ' me' : ''}${tail ? ' tail' : ''}">${esc(text)}</div>`;
+      }).join('');
       body.scrollTop = body.scrollHeight;
     };
-    const send = () => {
-      const inp = w.node.querySelector('[data-cinput]');
-      const v = inp.value.trim(); if (!v) return;
-      const c = w.st.chats[w.st.sel];
-      c.msgs.push(['me', v]); inp.value = ''; render();
-      setTimeout(() => {
-        const replies = ['ok that\'s wild', 'send the file', 'how is this one HTML file', 'screenshotting this', 'wait do the windows resize too'];
-        c.msgs.push(['them', replies[Math.floor(Math.random() * replies.length)]]); render();
-      }, 1100);
+
+    on(w.node, 'click', '[data-mback]', () => { st.sel = null; RS.active = null; renderList(); renderThread(); w.node.querySelector('.msg').classList.remove('has-sel'); });
+
+    const select = id => {
+      st.sel = id;
+      RS.active = id;
+      w.node.querySelector('.msg').classList.add('has-sel');
+      renderList(); renderThread();
+      if (RS.user) RS.loadMessages(id).then(() => { renderList(); if (st.sel === id) renderThread(); }).catch(() => {});
     };
+
+    /* PIN overlay: first use creates the vault, later uses unlock it. Hidden when signed out or offline. */
+    const syncLock = () => {
+      const lock = $('[data-lock]');
+      const need = !!RS.user && !RS.offline && !RS.priv;
+      lock.style.display = need ? 'flex' : 'none';
+      if (!need) return;
+      const create = !RS.hasVault();
+      $('[data-lock-title]').textContent = create ? 'Mesajlar için PIN oluşturun' : 'Mesajlar PIN ile açılır';
+      $('[data-lock-hint]').textContent = create
+        ? 'Bu PIN mesaj anahtarınızı bu cihazda korur. Mesajlar otomatik olarak uçtan uca şifrelenir.'
+        : 'Mesajlarınızı görmek için PIN girin.';
+      $('[data-lock-pin2]').style.display = create ? '' : 'none';
+      $('[data-lock-reset]').style.display = create ? 'none' : '';
+      $('[data-lock-go]').textContent = create ? 'PIN oluştur' : 'Aç';
+      $('[data-lock-pin]').focus();
+    };
+
+    const loadAll = async () => {
+      if (RS.user) await Promise.all(RS.conversations.map(c => RS.loadMessages(c.id).catch(() => null)));
+      renderList(); renderThread(); syncLock();
+    };
+
+    const send = async () => {
+      const inp = $('[data-cinput]');
+      const text = inp.value.trim();
+      const c = convOf();
+      if (!text || !c || !RS.priv || !c.wrappedKey) return;
+      inp.value = '';
+      try { await RS.send(c.id, text); }
+      catch (e) { inp.value = text; Toast(e.message); }
+    };
+
     const details = () => {
-      const c = w.st.chats[w.st.sel];
+      const c = convOf();
+      if (!c) return;
+      const title = RS.title(c);
+      const count = (RS.cache[c.id] || []).length;
       const node = el(`<div class="pop" style="width:250px;padding:14px;text-align:center">
-        <div class="av" style="width:56px;height:56px;border-radius:50%;background:${c.c};display:grid;place-items:center;
-          color:#fff;font-size:22px;font-weight:600;margin:0 auto 8px">${esc(c.n[0])}</div>
-        <div style="font-size:15px;font-weight:600">${esc(c.n)}</div>
-        <div style="font-size:11.5px;color:var(--txt-2);margin-bottom:12px">${c.group ? c.msgs.length + ' messages · group' : 'iMessage'}</div>
+        <div class="av" style="width:56px;height:56px;border-radius:50%;background:${msgColor(c.id)};display:grid;place-items:center;
+          color:#fff;font-size:22px;font-weight:600;margin:0 auto 8px">${esc(title[0] || '?')}</div>
+        <div style="font-size:15px;font-weight:600">${esc(title)}</div>
+        <div style="font-size:11.5px;color:var(--txt-2);margin-bottom:12px">${c.type === 'group' ? c.members.length + ' kişi · grup' : 'iMessage'} · ${count} mesaj</div>
         <div style="display:flex;gap:8px;justify-content:center">
           <button class="btn" data-d="audio" style="flex:1;height:26px">Audio</button>
           <button class="btn" data-d="video" style="flex:1;height:26px">Video</button></div>
         <div style="display:flex;flex-direction:column;gap:1px;margin-top:12px;background:var(--line);border-radius:8px;overflow:hidden">
           ${[['Hide Alerts', 'alerts'], ['Send Read Receipts', 'receipts']].map(([l, k]) =>
         `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--win-2);padding:7px 10px;font-size:12px">
-              ${l}<span class="sw${w.st[k] ? ' on' : ''}" data-t="${k}"><i></i></span></label>`).join('')}
+              ${l}<span class="sw${st[k] ? ' on' : ''}" data-t="${k}"><i></i></span></label>`).join('')}
         </div></div>`);
       Pop.open(node, { x: innerWidth / 2 - 125, y: 120, origin: 'top center' });
-      on(node, 'click', '[data-d]', (e, t) => { Pop.close(); WM.open('facetime'); Toast(`Calling ${c.n}…`); });
-      on(node, 'click', '.sw', (e, t) => { const k = t.dataset.t; w.st[k] = !w.st[k]; t.classList.toggle('on', w.st[k]); });
+      on(node, 'click', '[data-d]', () => { Pop.close(); WM.open('facetime'); Toast(`Calling ${title}…`); });
+      on(node, 'click', '.sw', (e, t) => { const k = t.dataset.t; st[k] = !st[k]; t.classList.toggle('on', st[k]); });
     };
-    on(w.node, 'click', '[data-ci]', (e, t) => { w.st.sel = +t.dataset.ci; render(); });
+
+    /* New Message (⌘N): pick people and an optional group title. Conversation keys are generated automatically. */
+    const newMessage = () => {
+      if (RS.offline) { Toast('Mesajlaşma için RedShoe sunucusu gerekir.'); return; }
+      if (!RS.user) { RS.gate(); return; }
+      if (!RS.priv) { Toast('Önce PIN ile Mesajlar\'ı açın.'); return; }
+      const picked = new Map();
+      let found = new Map();
+      const field = 'width:100%;box-sizing:border-box;margin-bottom:6px';
+      const pop = el(`<div class="pop" style="width:300px;padding:14px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px">Yeni Mesaj</div>
+        <input data-pu placeholder="Kişi ara (en az 2 harf)" style="${field}">
+        <div data-pres style="max-height:130px;overflow:auto;font-size:12.5px;margin-bottom:6px"></div>
+        <div data-pchosen style="font-size:12px;color:var(--txt-2);margin-bottom:6px">Kişi seçin</div>
+        <input data-ptitle placeholder="Grup adı (isteğe bağlı)" style="${field}">
+        <div style="font-size:11px;color:var(--txt-3);margin-bottom:8px">Sohbet anahtarı otomatik oluşturulur ve katılımcılara güvenle dağıtılır.</div>
+        <div data-perr style="color:#ff453a;font-size:12px;min-height:16px;margin-bottom:4px"></div>
+        <button class="btn" data-pgo style="width:100%;height:28px">Oluştur</button></div>`);
+      const renderPicks = () => {
+        pop.querySelector('[data-pres]').innerHTML = [...found.values()].map(u => `
+          <div data-pick="${esc(u.id)}" style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;cursor:pointer">
+            <span>${esc(u.name)}</span><span>${picked.has(u.id) ? '✓' : ''}</span></div>`).join('');
+        pop.querySelector('[data-pchosen]').textContent = picked.size
+          ? 'Kime: ' + [...picked.values()].map(u => u.name).join(', ') : 'Kişi seçin';
+      };
+      let timer;
+      pop.querySelector('[data-pu]').addEventListener('input', e => {
+        clearTimeout(timer);
+        const v = e.target.value.trim();
+        timer = setTimeout(async () => {
+          if (v.length < 2) { found = new Map(); renderPicks(); return; }
+          try { found = new Map((await RS.searchUsers(v)).map(u => [u.id, u])); }
+          catch (err) { pop.querySelector('[data-perr]').textContent = err.message; }
+          renderPicks();
+        }, 250);
+      });
+      on(pop, 'click', '[data-pick]', (e, t) => {
+        const id = t.dataset.pick;
+        if (picked.has(id)) picked.delete(id); else picked.set(id, found.get(id));
+        renderPicks();
+      });
+      on(pop, 'click', '[data-pgo]', async () => {
+        const err = pop.querySelector('[data-perr]');
+        const title = pop.querySelector('[data-ptitle]').value.trim();
+        err.textContent = '';
+        if (!picked.size) { err.textContent = 'En az bir kişi seçin.'; return; }
+        try {
+          const conv = await RS.createConversation({
+            type: picked.size > 1 ? 'group' : 'dm',
+            members: [...picked.values()],
+            title: title || undefined,
+          });
+          Pop.close();
+          select(conv.id);
+        } catch (e) { err.textContent = e.message; }
+      });
+      Pop.open(pop, { x: innerWidth / 2 - 150, y: 110, origin: 'top center' });
+      pop.querySelector('[data-pu]').focus();
+    };
+
+    st.unsubs = [
+      RS.on('conversations', loadAll),
+      RS.on('message', m => { renderList(); if (m && m.conversationId === st.sel) renderThread(); }),
+    ];
+    on(w.node, 'click', '[data-ci]', (e, t) => select(t.dataset.ci));
     on(w.node, 'click', '[data-send]', send);
     on(w.node, 'click', '[data-cinfo]', details);
     on(w.node, 'click', '[data-cdetails]', details);
-    on(w.node, 'click', '[data-cft]', () => { WM.open('facetime'); Toast(`Calling ${w.st.chats[w.st.sel].n}…`); });
+    on(w.node, 'click', '[data-cft]', () => RS.calls.startWith(convOf(), 'video'));
     on(w.node, 'click', '[data-cattach]', (e, t) => menuUnder(t, [
       { id: 'p', label: 'Photos', icon: 'g-gallery', run: () => WM.open('photos') },
       { id: 's', label: 'Stickers', icon: 'g-star', run: () => insert('👍') },
-      { id: 'a', label: 'Audio', icon: 'g-vol-hi', run: () => WM.open('voice') }, '-',
+      { id: 'a', label: 'Audio Call', icon: 'g-vol-hi', run: () => RS.calls.startWith(convOf(), 'audio') }, '-',
       { id: 'f', label: 'Send a File…', run: () => Toast('No files selected') }]));
-    /* New Message starts an empty thread at the top of the list, like ⌘N. */
-    on(w.node, 'click', '[data-cnew]', () => {
-      const name = 'New Message';
-      w.st.chats.unshift({ n: name, c: '#8e8e93', t: 'now', msgs: [['them', 'Type a message to begin.']] });
-      w.st.sel = 0; w.st.q = ''; w.node.querySelector('[data-csearch]').value = '';
-      render();
-      w.node.querySelector('[data-cinput]').focus();
+    on(w.node, 'click', '[data-cnew]', newMessage);
+    on(w.node, 'click', '[data-signin]', () => RS.gate());
+    on(w.node, 'click', '[data-lock-go]', async () => {
+      const pinEl = $('[data-lock-pin]');
+      const pin2 = $('[data-lock-pin2]');
+      const err = $('[data-lock-err]');
+      err.textContent = '';
+      try {
+        if (!RS.hasVault()) {
+          if (pinEl.value !== pin2.value) throw new Error('PIN\'ler eşleşmiyor.');
+          await RS.createVault(pinEl.value);
+        } else {
+          await RS.unlock(pinEl.value);
+        }
+        pinEl.value = ''; pin2.value = '';
+        syncLock(); loadAll();
+      } catch (e) { err.textContent = e.message; }
     });
-    const insert = s => {
-      const inp = w.node.querySelector('[data-cinput]');
-      inp.value += s; inp.focus();
-    };
-    w.node.querySelector('[data-csearch]').addEventListener('input', e => { w.st.q = e.target.value; render(); });
-    w.node.querySelector('[data-cinput]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-    render();
+    on(w.node, 'keydown', '[data-lock-pin], [data-lock-pin2]', e => { if (e.key === 'Enter') $('[data-lock-go]').click(); });
+    on(w.node, 'click', '[data-lock-reset]', () => {
+      if (!confirm('PIN sıfırlansın mı? Bu cihazdaki mevcut sohbetler okunamaz hale gelir.')) return;
+      RS.resetVault();
+      $('[data-lock-err]').textContent = '';
+      syncLock();
+    });
+    $('[data-csearch]').addEventListener('input', e => { st.q = e.target.value; renderList(); });
+    $('[data-cinput]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    loadAll();
+  },
+  onClose(w) {
+    w.st?.unsubs?.forEach(off => off());
+    if (RS.active && RS.active === w.st?.sel) RS.active = null;
+    RS.lockVault();
   }
 };
 
@@ -8914,11 +9068,7 @@ APPS.facetime = {
   name: 'FaceTime', icon: 'app-facetime', w: 780, h: 560, minW: 440, minH: 320,
   menus: () => stdMenus('facetime'),
   mount(w) {
-    w.st = {
-      calls: [['Anna Haro', 'Outgoing', '24:12', 'Today 3:40 PM'], ['Design Crew', 'Missed', '', 'Today 11:02 AM'],
-      ['John Appleseed', 'Incoming', '8:31', 'Yesterday'], ['Mom', 'Outgoing', '41:07', 'Saturday']],
-      sel: 0, live: false, secs: 0, muted: false, cam: false,
-    };
+    w.st = { sel: 0 };
     return `<div class="wb">
       <div class="sbar" data-drag style="width:270px;padding-top:0"><div class="sb-top"><div data-tl></div></div>
         <div style="padding:0 10px 10px"><button class="btn pri" data-ftnew style="width:100%;height:28px">New FaceTime</button></div>
@@ -8931,82 +9081,35 @@ APPS.facetime = {
   ready(w) {
     const st = w.st;
     const initials = n => n.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+    /* Direct conversations are the people you can call. */
+    const people = () => RS.conversations.filter(c => c.type === 'dm');
     const render = () => {
-      w.node.querySelector('[data-ftlist]').innerHTML = st.calls.map(([n, kind, len, when], i) => `
+      const list = people();
+      w.node.querySelector('[data-ftlist]').innerHTML = list.map((c, i) => `
         <div class="si${i === st.sel ? ' on' : ''}" data-fti="${i}" style="height:46px;align-items:center">
-          <span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:13px;font-weight:600">${esc(n)}</b>
-          <span style="font-size:11px;color:${kind === 'Missed' ? 'var(--red)' : 'var(--txt-2)'}">${kind}${len ? ' · ' + len : ''}</span></span>
-          <span style="font-size:10.5px;color:var(--txt-3)">${esc(when)}</span></div>`).join('');
-      const c = st.calls[st.sel];
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:13px;font-weight:600">${esc(RS.title(c))}</b>
+          <span style="font-size:11px;color:var(--txt-2)">Video &amp; audio</span></span></div>`).join('')
+        || '<div style="padding:12px;font-size:12px;color:var(--txt-3)">Start a conversation in Messages to call someone.</div>';
+      const c = list[st.sel];
       const stage = w.node.querySelector('[data-ftstage]');
-      if (!st.live) {
-        stage.innerHTML = `
-          <div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(150deg,#3a3a45,#1a1a20);display:grid;place-items:center;font-size:42px;color:#fff;font-weight:600">${esc(initials(c[0]))}</div>
-          <div style="font-size:19px;color:#fff;font-weight:500">${esc(c[0])}</div>
-          <div style="font-size:12.5px">${esc(c[1])}${c[2] ? ' · ' + c[2] : ''} — ${esc(c[3])}</div>
-          <button class="btn pri" data-ftcall style="height:34px;padding:0 22px;border-radius:17px;margin-top:4px">${ic('g-facetime')}<span style="margin-left:6px">FaceTime</span></button>`;
-        return;
-      }
+      if (!c) { stage.innerHTML = '<div>No contacts yet</div>'; return; }
+      const name = RS.title(c);
       stage.innerHTML = `
-        <div style="width:150px;height:150px;border-radius:50%;position:relative;display:grid;place-items:center;font-size:52px;color:#fff;font-weight:600;
-          background:${st.cam ? 'linear-gradient(150deg,#1d4b6e,#0d2436)' : 'linear-gradient(150deg,#3a3a45,#1a1a20)'}">
-          ${st.cam ? '' : esc(initials(c[0]))}
-          ${st.cam ? `<svg viewBox="0 0 40 40" style="width:60px;height:60px;opacity:.5"><use href="#g-display"></use></svg>` : ''}</div>
-        <div style="font-size:19px;color:#fff;font-weight:500">${esc(c[0])}</div>
-        <div style="font-size:12.5px;font-variant-numeric:tabular-nums" data-fttimer>${mmss(st.secs)}</div>
-        <div style="display:flex;gap:12px;margin-top:6px">
-          <button class="btn" data-ftmute title="${st.muted ? 'Unmute' : 'Mute'}" style="background:${st.muted ? '#fff' : '#2c2c30'};color:${st.muted ? '#111' : '#fff'};box-shadow:none;height:38px;width:38px;border-radius:50%;padding:0">${ic(st.muted ? 'g-vol-mute' : 'g-vol-hi')}</button>
-          <button class="btn" data-ftend style="background:#ff453a;color:#fff;box-shadow:none;height:38px;padding:0 20px;border-radius:19px">End</button>
-          <button class="btn" data-ftcam title="${st.cam ? 'Turn Off Video' : 'Turn On Video'}" style="background:${st.cam ? '#fff' : '#2c2c30'};color:${st.cam ? '#111' : '#fff'};box-shadow:none;height:38px;width:38px;border-radius:50%;padding:0">${ic('g-display')}</button>
+        <div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(150deg,#3a3a45,#1a1a20);display:grid;place-items:center;font-size:42px;color:#fff;font-weight:600">${esc(initials(name))}</div>
+        <div style="font-size:19px;color:#fff;font-weight:500">${esc(name)}</div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn pri" data-ftcall style="height:34px;padding:0 22px;border-radius:17px">${ic('g-facetime')}<span style="margin-left:6px">FaceTime</span></button>
+          <button class="btn" data-ftaudio style="height:34px;padding:0 18px;border-radius:17px;background:#2c2c30;color:#fff;box-shadow:none">Audio</button>
         </div>`;
     };
-    const start = () => {
-      st.live = true; st.secs = 0;
-      clearInterval(w.ftTimer);
-      w.ftTimer = setInterval(() => {
-        if (w.dead || !st.live) return;
-        st.secs++;
-        const t = w.node.querySelector('[data-fttimer]');
-        if (t) t.textContent = mmss(st.secs);
-      }, 1000);
-      render();
-    };
-    on(w.node, 'click', '[data-fti]', (e, t) => { st.sel = +t.dataset.fti; st.live = false; render(); });
-    on(w.node, 'click', '[data-ftcall]', start);
-    on(w.node, 'click', '[data-ftmute]', () => { st.muted = !st.muted; render(); Toast(st.muted ? 'Microphone off' : 'Microphone on'); });
-    on(w.node, 'click', '[data-ftcam]', () => { st.cam = !st.cam; render(); });
-    on(w.node, 'click', '[data-ftend]', () => {
-      st.live = false; clearInterval(w.ftTimer);
-      st.calls[st.sel] = [st.calls[st.sel][0], 'Outgoing', mmss(st.secs), 'Just now'];
-      render(); Toast('Call ended · ' + mmss(st.secs));
-    });
-    /* New FaceTime asks who, then dials — no dead primary button. */
-    on(w.node, 'click', '[data-ftnew]', (e, t) => {
-      const node = el(`<div class="pop" style="width:290px;padding:12px">
-        <div style="font-size:12.5px;font-weight:600;margin-bottom:8px">New FaceTime</div>
-        <div class="sfield" style="width:100%"><span>${ic('g-search')}</span><input placeholder="Name or email" spellcheck="false"></div>
-        <div style="display:flex;flex-direction:column;gap:1px;margin-top:10px;background:var(--line);border-radius:8px;overflow:hidden">
-          ${['Anna Haro', 'David Taylor', 'Kate Bell', 'Mom'].map(n =>
-        `<div class="mi" data-pick="${esc(n)}" style="background:var(--win-2);border-radius:0">${esc(n)}</div>`).join('')}</div>
-        <button class="btn pri" data-go style="width:100%;height:26px;margin-top:10px">FaceTime</button></div>`);
-      menuUnder(t, []); Pop.close(true);
-      const r = t.getBoundingClientRect();
-      Pop.open(node, { x: r.left, y: r.bottom + 6, origin: 'top left' });
-      const inp = node.querySelector('input');
-      setTimeout(() => inp.focus(), 50);
-      const dial = name => {
-        if (!name) return Toast('Enter a name to call');
-        Pop.close();
-        st.calls.unshift([name, 'Outgoing', '', 'Just now']); st.sel = 0;
-        start();
-      };
-      on(node, 'click', '[data-pick]', (e2, p) => dial(p.dataset.pick));
-      node.querySelector('[data-go]').onclick = () => dial(inp.value.trim());
-      inp.addEventListener('keydown', e2 => { if (e2.key === 'Enter') dial(inp.value.trim()); });
-    });
+    on(w.node, 'click', '[data-fti]', (e, t) => { st.sel = +t.dataset.fti; render(); });
+    on(w.node, 'click', '[data-ftcall]', () => RS.calls.startWith(people()[st.sel], 'video'));
+    on(w.node, 'click', '[data-ftaudio]', () => RS.calls.startWith(people()[st.sel], 'audio'));
+    on(w.node, 'click', '[data-ftnew]', () => Toast('Pick a contact on the left to call'));
+    w.onCloseOff = RS.on('conversations', () => { if (!w.dead) render(); });
     render();
   },
-  onClose(w) { clearInterval(w.ftTimer); }
+  onClose(w) { w.onCloseOff?.(); },
 };
 /* ============================================================================
    25b · UTILITIES
@@ -9704,6 +9807,7 @@ const NotifCenter = {
   }
 };
 </script>
+<script src="redshoe-client.js"></script>
 <script id="js-boot">
 /* ============================================================================
    30 · STARTUP — power-on, then login
@@ -9734,7 +9838,7 @@ const Startup = {
 
   run() {
     const boot = $('#boot');
-    if (!this.wanted()) { boot.remove(); return; }
+    if (!this.wanted()) { boot.remove(); if (!RS.offline) RS.gate(); return; }
 
     const fill = boot.querySelector('.bar i');
     /* Uneven steps: a perfectly linear bar looks like a loading GIF. Apple's
@@ -9752,6 +9856,8 @@ const Startup = {
 
   /* Shown after boot, and again from  > Lock Screen. */
   lock() {
+    /* Nobody gets past the desktop without signing in (guest counts), unless the page runs offline. */
+    if (!RS.user && !RS.offline) return RS.gate().then(() => this.lock());
     const n = $('#lock'); if (!n || n.dataset.on === '1') return;
     n.hidden = false; n.dataset.on = '1';
     n.classList.remove('out', 'opening');

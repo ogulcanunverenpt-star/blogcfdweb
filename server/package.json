@@ -1,0 +1,25 @@
+{
+  "name": "redshoe-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RedShoe backend: auth, user search, encrypted message relay, Socket.IO and PeerJS signaling",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.3",
+    "peer": "^1.0.2",
+    "socket.io": "^4.8.1",
+    "uuid": "^11.1.0",
+    "ws": "^8.23.2"
+  }
+}
