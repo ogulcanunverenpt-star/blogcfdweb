@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = process.env.DATABASE_PATH || path.join(here, 'data', 'redshoe.sqlite');
+// On Railway, an attached volume exposes RAILWAY_VOLUME_MOUNT_PATH; keep the database there so it survives deploys.
+const volumeDir = process.env.RAILWAY_VOLUME_MOUNT_PATH;
+const dbPath = process.env.DATABASE_PATH
+  || (volumeDir ? path.join(volumeDir, 'redshoe.sqlite') : path.join(here, 'data', 'redshoe.sqlite'));
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 export const db = new DatabaseSync(dbPath);
